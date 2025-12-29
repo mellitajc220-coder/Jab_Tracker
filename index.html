@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JabTracker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%); min-height: 100vh; padding: 1rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .setup-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .setup-card { background: white; border-radius: 1rem; box-shadow: 0 20px 60px rgba(0,0,0,0.15); padding: 2rem; max-width: 28rem; width: 100%; }
+        .setup-icon { text-align: center; font-size: 4rem; margin-bottom: 1rem; }
+        .setup-title { text-align: center; font-size: 2rem; font-weight: bold; color: #333; margin-bottom: 0.5rem; }
+        .setup-subtitle { text-align: center; color: #666; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 600; color: #333; margin-bottom: 0.5rem; }
+        .form-input { width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 0.5rem; font-size: 1rem; }
+        .form-input:focus { outline: none; border-color: #3b82f6; }
+        .btn { width: 100%; padding: 0.75rem; font-size: 1rem; font-weight: 600; border: none; border-radius: 0.5rem; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); color: white; font-weight: 700; }
+        .btn-primary:hover { box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3); }
+        .btn-secondary { background: #e5e7eb; color: #333; }
+        .btn-secondary:hover { background: #d1d5db; }
+        .btn-danger { background: #fee2e2; color: #dc2626; font-size: 0.875rem; margin-top: 1rem; }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-export { background: #3b82f6; color: white; padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.875rem; }
+        .btn-export:hover { background: #2563eb; }
+        .header { background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); border-radius: 1rem 1rem 0 0; padding: 1.5rem; color: white; position: relative; }
+        .settings-btn { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.1); border: none; padding: 0.5rem; border-radius: 0.5rem; cursor: pointer; font-size: 1.25rem; color: white; }
+        .settings-btn:hover { background: rgba(0,0,0,0.2); }
+        .user-name { font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem; color: white; }
+        .app-title { font-size: 1.875rem; font-weight: bold; margin-bottom: 0.5rem; color: white; }
+        .next-dose-reminder { background: white; border-radius: 0.5rem; padding: 0.75rem 1rem; margin-top: 1rem; display: inline-block; }
+        .next-dose-label { font-size: 0.75rem; font-weight: 600; color: #1e40af; }
+        .next-dose-date { font-size: 1rem; font-weight: bold; margin-top: 0.25rem; color: #1e3a8a; }
+        .affirmation { font-size: 0.875rem; font-style: italic; color: #1e40af; text-align: center; padding: 1rem; background: white; border-radius: 0.5rem; margin-top: 1rem; font-weight: 600; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
+        .stat-card { background: white; border-radius: 0.5rem; padding: 0.75rem; }
+        .stat-label { font-size: 0.75rem; margin-bottom: 0.25rem; font-weight: 600; color: #1e40af; }
+        .stat-value { font-size: 1.25rem; font-weight: bold; color: #1e3a8a; }
+        .stat-value.green { color: #1e3a8a; }
+        .stat-value.yellow { color: #1e3a8a; }
+        .progress-bar-container { background: #dbeafe; border-radius: 1rem; height: 1.5rem; margin-top: 0.5rem; overflow: hidden; }
+        .progress-bar-fill { background: linear-gradient(90deg, #60a5fa, #3b82f6); height: 100%; transition: width 0.5s ease; border-radius: 1rem; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; color: white; }
+        .tabs { background: white; display: flex; border-bottom: 1px solid #e5e7eb; overflow-x: auto; }
+        .tab { flex: 0 0 auto; padding: 1rem; font-weight: 600; border: none; background: none; cursor: pointer; color: #6b7280; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+        .content { background: white; border-radius: 0 0 1rem 1rem; box-shadow: 0 20px 60px rgba(0,0,0,0.15); padding: 1.5rem; min-height: 250px; }
+        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+        .content-title { font-size: 1.25rem; font-weight: bold; color: #333; }
+        .btn-add { background: #3b82f6; color: white; padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-add:hover { background: #2563eb; }
+        .form-card { background: #dbeafe; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+        .form-card-title { font-weight: 600; color: #1e40af; margin-bottom: 0.75rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+        .form-grid-full { grid-column: span 2; }
+        .form-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); color: white; }
+        th { padding: 1rem; text-align: left; font-weight: 700; font-size: 0.875rem; }
+        th.center { text-align: center; }
+        tbody tr { transition: background 0.3s; }
+        tbody tr:nth-child(even) { background: #dbeafe; }
+        tbody tr:hover { background: #bfdbfe; }
+        td { padding: 1rem; font-size: 0.875rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 600; }
+        .badge-purple { background: #dbeafe; color: #1e40af; }
+        .badge-red { background: #fecaca; color: #dc2626; }
+        .badge-green { background: #bbf7d0; color: #16a34a; }
+        .badge-blue { background: #dbeafe; color: #2563eb; }
+        .weight-large { font-weight: bold; font-size: 1.125rem; color: #333; }
+        .loss-positive { color: #16a34a; font-weight: bold; }
+        .loss-negative { color: #dc2626; font-weight: bold; }
+        .actions { display: flex; gap: 0.5rem; justify-content: center; }
+        .btn-icon { border: none; padding: 0.5rem; border-radius: 0.25rem; cursor: pointer; font-size: 1rem; }
+        .btn-edit { background: #dbeafe; color: #2563eb; }
+        .btn-edit:hover { background: #bfdbfe; }
+        .btn-delete { background: #fee2e2; color: #dc2626; }
+        .btn-delete:hover { background: #fecaca; }
+        .empty-state { text-align: center; padding: 3rem; color: #6b7280; }
+        .summary-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+        .modal { background: white; border-radius: 1rem; padding: 2rem; max-width: 32rem; width: 100%; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem; }
+        .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+        .modal-actions .btn { flex: 1; }
+        .chart-container { background: #f8f9fa; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem; min-height: 300px; }
+        canvas { max-height: 300px; width: 100% !important; height: 300px !important; }
+        .water-tracker { display: flex; align-items: center; gap: 1rem; background: #dbeafe; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+        .water-counter { display: flex; align-items: center; gap: 0.5rem; }
+        .water-btn { background: #3b82f6; color: white; border: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; font-size: 1.25rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .water-btn:hover { background: #2563eb; }
+        .water-display { font-size: 1.5rem; font-weight: bold; color: #1e40af; min-width: 4rem; text-align: center; }
+        .side-effects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin: 1rem 0; }
+        .side-effect-btn { padding: 0.5rem; border: 2px solid #ddd; border-radius: 0.5rem; background: white; cursor: pointer; text-align: center; font-size: 0.875rem; transition: all 0.2s; }
+        .side-effect-btn.active { background: #dbeafe; border-color: #3b82f6; color: #1e40af; font-weight: 600; }
+        .side-effect-btn:hover { border-color: #3b82f6; }
+        .daily-log-card { background: white; border: 2px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
+        .daily-log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .daily-log-date { font-weight: bold; color: #1e40af; }
+        .daily-log-content { color: #666; font-size: 0.875rem; }
+        .daily-log-notice { font-size: 0.75rem; color: #666; font-style: italic; margin-top: 0.5rem; padding: 0.5rem; background: #f3f4f6; border-radius: 0.25rem; }
+        .field-list { background: #f9fafb; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
+        .field-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: white; border-radius: 0.5rem; margin-bottom: 0.5rem; border: 2px solid #e5e7eb; }
+        .field-item input[type="checkbox"] { width: 1.25rem; height: 1.25rem; cursor: pointer; }
+        .field-item input[type="text"] { flex: 1; padding: 0.5rem; border: 1px solid #ddd; border-radius: 0.25rem; }
+        .field-item.disabled { opacity: 0.5; }
+        .measurement-row-label { font-weight: 600; color: #1e40af; background: #dbeafe; }
+        .pagination-controls { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-bottom: 1rem; background: #dbeafe; padding: 0.75rem; border-radius: 0.5rem; }
+        .pagination-btn { background: #3b82f6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .pagination-btn:hover { background: #2563eb; }
+        .pagination-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .pagination-info { font-weight: 600; color: #1e40af; }
+        .chart-time-selector { display: flex; gap: 0.5rem; margin-bottom: 1rem; justify-content: center; }
+        .chart-time-btn { padding: 0.5rem 1rem; border: 2px solid #ddd; border-radius: 0.5rem; background: white; cursor: pointer; font-size: 0.875rem; font-weight: 600; }
+        .chart-time-btn.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+            .side-effects-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let profile = JSON.parse(localStorage.getItem('jabtracker_profile')) || { name: '', startingWeight: 0, startDate: '', desiredWeight: 0, measurementUnit: 'cm', medication: 'Mounjaro', isSetup: false };
+        let weightEntries = JSON.parse(localStorage.getItem('jabtracker_weights')) || [];
+        let measurements = JSON.parse(localStorage.getItem('jabtracker_measurements')) || [];
+        let measurementFields = JSON.parse(localStorage.getItem('jabtracker_measurement_fields')) || [
+            { name: 'Chest', key: 'chest', enabled: true },
+            { name: 'Waist', key: 'waist', enabled: true },
+            { name: 'Bottom', key: 'bottom', enabled: true },
+            { name: 'Hips', key: 'hips', enabled: true },
+            { name: 'L Thigh', key: 'lThigh', enabled: true },
+            { name: 'R Thigh', key: 'rThigh', enabled: true }
+        ];
+        let dailyLogs = JSON.parse(localStorage.getItem('jabtracker_daily_logs')) || [];
+        let activeTab = 'weight';
+        let editingWeightIndex = null;
+        let editingMeasurementIndex = null;
+        let weightChart = null;
+        let measurementPage = 0;
+        let chartTimeRange = 'all'; // 'week', 'month', 'year', 'all'
+        const MEASUREMENTS_PER_PAGE = 7;
+
+        const affirmations = [
+            "Every small step is progress",
+            "You are stronger than you think",
+            "Trust the process, trust yourself",
+            "Progress, not perfection",
+            "Your journey is uniquely yours",
+            "Celebrate every victory",
+            "You've got this!",
+            "One day at a time",
+            "Be proud of how far you've come",
+            "Your health is worth it",
+            "Consistency creates change",
+            "You are worth the effort",
+            "Small changes, big results",
+            "Keep going, you're doing great",
+            "Every choice matters"
+        ];
+
+        const sideEffectsAndFeelings = [
+            'Nausea', 'Fatigue', 'Headache', 'Diarrhea', 
+            'Constipation', 'Vomiting', 'Dizziness', 'Stomach Pain',
+            'Decreased Appetite', 'Heartburn', 'Bloating',
+            'Calm', 'Anxious', 'Hopeful', 'Overwhelmed',
+            'Energised', 'Exhausted', 'Frustrated', 'Empowered',
+            'Emotional', 'Vulnerable', 'Proud', 'Happy', 'Sad'
+        ];
+
+        const medicationDoses = {
+            'Mounjaro': [0, 2.50, 5.00, 7.50, 10.00, 12.50, 15.00],
+            'Wegovy': [0, 0.25, 0.50, 1.00, 1.70, 2.40],
+            'Other': []
+        };
+
+        function getRandomAffirmation() {
+            return affirmations[Math.floor(Math.random() * affirmations.length)];
+        }
+
+        function formatDate(d) {
+            if (!d) return '';
+            const [y, m, day] = d.split('-');
+            return day + '/' + m + '/' + y.slice(2);
+        }
+
+        function formatDateLong(d) {
+            if (!d) return '';
+            const date = new Date(d + 'T00:00:00');
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            return date.toLocaleDateString('en-GB', options);
+        }
+
+        function getNextDoseDate() {
+            if (weightEntries.length === 0) return null;
+            
+            const entriesWithDose = weightEntries.filter(e => e.dose > 0);
+            if (entriesWithDose.length === 0) return null;
+            
+            const lastDoseEntry = entriesWithDose[entriesWithDose.length - 1];
+            const lastDoseDate = new Date(lastDoseEntry.date + 'T00:00:00');
+            
+            const nextDose = new Date(lastDoseDate);
+            nextDose.setDate(nextDose.getDate() + 7);
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const diffTime = nextDose - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            return {
+                date: nextDose.toISOString().split('T')[0],
+                daysUntil: diffDays,
+                isPast: diffDays < 0,
+                isToday: diffDays === 0
+            };
+        }
+
+        function getTodayDate() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        function getTodayLog() {
+            const today = getTodayDate();
+            return dailyLogs.find(log => log.date === today) || null;
+        }
+
+        function createOrUpdateTodayLog(updates) {
+            const today = getTodayDate();
+            const existingIndex = dailyLogs.findIndex(log => log.date === today);
+            
+            if (existingIndex >= 0) {
+                dailyLogs[existingIndex] = { ...dailyLogs[existingIndex], ...updates };
+            } else {
+                dailyLogs.push({ date: today, water: 0, meals: '', sideEffects: [], ...updates });
+            }
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('jabtracker_profile', JSON.stringify(profile));
+            localStorage.setItem('jabtracker_weights', JSON.stringify(weightEntries));
+            localStorage.setItem('jabtracker_measurements', JSON.stringify(measurements));
+            localStorage.setItem('jabtracker_measurement_fields', JSON.stringify(measurementFields));
+            localStorage.setItem('jabtracker_daily_logs', JSON.stringify(dailyLogs));
+        }
+
+        function exportData() {
+            const data = {
+                profile: profile,
+                weightEntries: weightEntries,
+                measurements: measurements,
+                measurementFields: measurementFields,
+                dailyLogs: dailyLogs,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'jabtracker_backup_' + new Date().toISOString().split('T')[0] + '.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportToCSV() {
+            if (weightEntries.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            let csv = 'Date,Weight (kg),Dose (mg),Notes\n';
+            weightEntries.forEach(entry => {
+                csv += `${entry.date},${entry.weight},${entry.dose},"${(entry.notes || '').replace(/"/g, '""')}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'jabtracker_weight_data_' + new Date().toISOString().split('T')[0] + '.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function getFilteredWeightEntries() {
+            let entries = weightEntries;
+            
+            if (chartTimeRange !== 'all') {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                let cutoffDate = new Date(today);
+                
+                if (chartTimeRange === 'week') {
+                    cutoffDate.setDate(today.getDate() - 7);
+                } else if (chartTimeRange === 'month') {
+                    cutoffDate.setMonth(today.getMonth() - 1);
+                } else if (chartTimeRange === 'year') {
+                    cutoffDate.setFullYear(today.getFullYear() - 1);
+                }
+                
+                entries = weightEntries.filter(e => {
+                    const entryDate = new Date(e.date + 'T00:00:00');
+                    return entryDate >= cutoffDate;
+                });
+            }
+            
+            // Sort by date (oldest to newest for chart display)
+            return entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+        }
+
+        function changeChartTimeRange(range) {
+            chartTimeRange = range;
+            render();
+        }
+
+        function render() {
+            document.getElementById('app').innerHTML = !profile.isSetup ? renderSetup() : renderMain();
+            if (profile.isSetup && activeTab === 'weight') {
+                setTimeout(createWeightChart, 100);
+            }
+        }
+
+        function createWeightChart() {
+            const filteredEntries = getFilteredWeightEntries();
+            if (filteredEntries.length < 2) return;
+            
+            const ctx = document.getElementById('weightChart');
+            if (!ctx) return;
+            
+            if (weightChart) {
+                weightChart.destroy();
+                weightChart = null;
+            }
+            
+            const dates = filteredEntries.map(e => formatDate(e.date));
+            const weights = filteredEntries.map(e => e.weight);
+            
+            weightChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Weight (kg)',
+                        data: weights,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            padding: 12,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(1) + ' kg';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderSetup() {
+            return '<div class="setup-screen"><div class="setup-card"><div class="setup-icon">💉</div><h1 class="setup-title">Welcome to JabTracker!</h1><p class="setup-subtitle">Let\'s set up your weight loss tracker</p><div class="form-group"><label class="form-label">Your Name</label><input type="text" id="setupName" class="form-input" placeholder="Enter your name"></div><div class="form-group"><label class="form-label">Medication</label><select id="setupMedication" class="form-input"><option value="Mounjaro">Mounjaro</option><option value="Wegovy">Wegovy</option><option value="Other">Other</option></select></div><div class="form-group"><label class="form-label">Starting Weight (kg)</label><input type="number" step="0.1" id="setupWeight" class="form-input" placeholder="e.g. 73.6"></div><div class="form-group"><label class="form-label">Desired Weight (kg)</label><input type="number" step="0.1" id="setupDesired" class="form-input" placeholder="e.g. 60.0"></div><div class="form-group"><label class="form-label">Start Date</label><input type="date" id="setupDate" class="form-input"></div><div class="form-group"><label class="form-label">Measurement Unit</label><select id="setupUnit" class="form-input"><option value="cm">Centimeters (cm)</option><option value="in">Inches (in)</option></select></div><button onclick="saveSetup()" class="btn btn-primary">Start Tracking</button></div></div>';
+        }
+
+        function saveSetup() {
+            const name = document.getElementById('setupName').value;
+            const medication = document.getElementById('setupMedication').value;
+            const weight = parseFloat(document.getElementById('setupWeight').value);
+            const desired = parseFloat(document.getElementById('setupDesired').value);
+            const date = document.getElementById('setupDate').value;
+            const unit = document.getElementById('setupUnit').value;
+            if (!name || !weight || !desired || !date) { alert('Please fill in all fields'); return; }
+            profile = { name, medication, startingWeight: weight, desiredWeight: desired, startDate: date, measurementUnit: unit, isSetup: true };
+            weightEntries = [{ week: 1, date, dose: 0, weight, notes: 'Starting Weight' }];
+            saveData();
+            render();
+        }
+
+        function renderMain() {
+            const cw = weightEntries.length > 0 ? weightEntries[weightEntries.length - 1].weight : profile.startingWeight;
+            const tl = (profile.startingWeight - cw).toFixed(1);
+            const rem = (cw - profile.desiredWeight).toFixed(1);
+            const totalToLose = profile.startingWeight - profile.desiredWeight;
+            const progressPercent = totalToLose > 0 ? Math.min(((profile.startingWeight - cw) / totalToLose * 100), 100).toFixed(0) : 0;
+            const unit = profile.measurementUnit || 'cm';
+            
+            const nextDose = getNextDoseDate();
+            let nextDoseHtml = '';
+            if (nextDose) {
+                let doseText = '';
+                if (nextDose.isToday) {
+                    doseText = 'Today! 💉';
+                } else if (nextDose.isPast) {
+                    doseText = 'Overdue ⚠️';
+                } else {
+                    doseText = formatDateLong(nextDose.date) + ' (' + nextDose.daysUntil + ' day' + (nextDose.daysUntil === 1 ? '' : 's') + ')';
+                }
+                nextDoseHtml = '<div class="next-dose-reminder"><div class="next-dose-label">Next Dose Due:</div><div class="next-dose-date">' + doseText + '</div></div>';
+            }
+            
+            let headerStats = '';
+            if (activeTab === 'measurements' && measurements.length >= 2) {
+                const enabledFields = measurementFields.filter(f => f.enabled);
+                const fieldsToShow = enabledFields.slice(0, 6);
+                const gridCols = 'repeat(' + Math.min(fieldsToShow.length, 6) + ', 1fr)';
+                let statsHtml = '';
+                fieldsToShow.forEach(field => {
+                    const calcLoss = (measurements[0][field.key] - measurements[measurements.length - 1][field.key]).toFixed(1);
+                    statsHtml += '<div class="stat-card"><div class="stat-label">' + field.name + ' Loss</div><div class="stat-value">−' + calcLoss + ' ' + unit + '</div></div>';
+                });
+                headerStats = '<div class="stats-grid" style="grid-template-columns: ' + gridCols + ';">' + statsHtml + '</div>';
+            } else {
+                headerStats = '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Starting Weight</div><div class="stat-value">' + parseFloat(profile.startingWeight).toFixed(1) + ' kg</div></div><div class="stat-card"><div class="stat-label">Current Weight</div><div class="stat-value">' + parseFloat(cw).toFixed(1) + ' kg</div></div><div class="stat-card"><div class="stat-label">Total Loss</div><div class="stat-value green">-' + tl + ' kg</div></div><div class="stat-card"><div class="stat-label">To Goal</div><div class="stat-value yellow">' + (rem > 0 ? rem : '0.0') + ' kg</div><div class="progress-bar-container"><div class="progress-bar-fill" style="width: ' + progressPercent + '%">' + progressPercent + '%</div></div></div></div>';
+            }
+            
+            return '<div class="container"><div class="header"><button onclick="showEditProfile()" class="settings-btn">⚙️</button><h1 class="app-title">💉 JabTracker</h1>' + headerStats + nextDoseHtml + '<div class="affirmation">"' + getRandomAffirmation() + '"</div></div><div class="tabs"><button onclick="switchTab(\'weight\')" class="tab ' + (activeTab === 'weight' ? 'active' : '') + '">📊 Weight</button><button onclick="switchTab(\'daily\')" class="tab ' + (activeTab === 'daily' ? 'active' : '') + '">📝 Daily Log</button><button onclick="switchTab(\'history\')" class="tab ' + (activeTab === 'history' ? 'active' : '') + '">📋 History</button><button onclick="switchTab(\'measurements\')" class="tab ' + (activeTab === 'measurements' ? 'active' : '') + '">📏 Measurements</button></div><div class="content">' + (activeTab === 'weight' ? renderWeightTab() : activeTab === 'daily' ? renderDailyTab() : activeTab === 'measurements' ? renderMeasurementsTab() : renderHistoryTab()) + '</div></div>';
+        }
+
+        function renderWeightTab() {
+            const isEditing = editingWeightIndex !== null;
+            let formData = isEditing ? weightEntries[editingWeightIndex] : {};
+            
+            // If we have temporary form data (from toggleCustomDose), use it
+            if (window.tempWeightFormData && !isEditing) {
+                formData = { ...formData, ...window.tempWeightFormData };
+                window.tempWeightFormData = null; // Clear it after use
+            }
+            
+            const medication = profile.medication || 'Mounjaro';
+            const doses = medicationDoses[medication] || [];
+            
+            // Check if we need to show custom dose field
+            const selectedDoseValue = formData.selectedDose || (isEditing ? formData.dose : null);
+            
+            let doseSelect = '<select id="wDose" class="form-input" onchange="toggleCustomDose()">';
+            
+            if (medication === 'Other') {
+                doseSelect += '<option value="other">Enter custom dose</option>';
+            } else {
+                doses.forEach(d => {
+                    const selected = (selectedDoseValue == d || (!selectedDoseValue && d === 0)) ? ' selected' : '';
+                    const displayValue = d === 0 ? 'None' : d.toFixed(2) + ' mg';
+                    doseSelect += '<option value="' + d + '"' + selected + '>' + displayValue + '</option>';
+                });
+                const isCustom = selectedDoseValue === 'other' || (formData.dose && !doses.includes(formData.dose));
+                const selectedOther = isCustom ? ' selected' : '';
+                doseSelect += '<option value="other"' + selectedOther + '>Other (manual entry)</option>';
+            }
+            doseSelect += '</select>';
+            
+            const showCustom = (medication === 'Other') || selectedDoseValue === 'other' || (isEditing && formData.dose && !doses.includes(formData.dose));
+            
+            let chartHtml = '';
+            let timeRangeButtons = '';
+            if (weightEntries.length >= 2) {
+                timeRangeButtons = '<div class="chart-time-selector">';
+                timeRangeButtons += '<button class="chart-time-btn ' + (chartTimeRange === 'week' ? 'active' : '') + '" onclick="changeChartTimeRange(\'week\')">Week</button>';
+                timeRangeButtons += '<button class="chart-time-btn ' + (chartTimeRange === 'month' ? 'active' : '') + '" onclick="changeChartTimeRange(\'month\')">Month</button>';
+                timeRangeButtons += '<button class="chart-time-btn ' + (chartTimeRange === 'year' ? 'active' : '') + '" onclick="changeChartTimeRange(\'year\')">Year</button>';
+                timeRangeButtons += '<button class="chart-time-btn ' + (chartTimeRange === 'all' ? 'active' : '') + '" onclick="changeChartTimeRange(\'all\')">All</button>';
+                timeRangeButtons += '</div>';
+                chartHtml = '<div class="chart-container">' + timeRangeButtons + '<canvas id="weightChart"></canvas></div>';
+            }
+            
+            let customDoseHtml = '';
+            if (medication === 'Other' || showCustom) {
+                customDoseHtml = '<label class="form-label" style="margin-top:0.5rem;">Custom Dosage (mg)</label><input type="number" step="0.01" id="wCustomDose" value="' + (showCustom ? formData.dose : '') + '" placeholder="Enter dose" class="form-input" style="max-width:200px;">';
+            }
+            
+            const defaultDate = formData.date || getTodayDate();
+            
+            return chartHtml + '<div class="content-header"><h2 class="content-title">Add New Entry</h2></div><div class="form-card"><div><label class="form-label">Date</label><input type="date" id="wDate" value="' + defaultDate + '" class="form-input" style="max-width:200px;"></div><div style="margin-top:0.75rem;"><label class="form-label">Weight (kg)</label><input type="text" inputmode="decimal" id="wWeight" value="' + (formData.weight || '') + '" placeholder="Weight" class="form-input" style="max-width:200px;"></div><div style="margin-top:0.75rem;"><label class="form-label">Dosage</label>' + doseSelect.replace('class="form-input"', 'class="form-input" style="max-width:200px;"') + customDoseHtml + '</div><div style="margin-top:0.75rem;"><label class="form-label">Notes (optional)</label><input type="text" id="wNotes" value="' + (formData.notes || '') + '" placeholder="Add notes" class="form-input"></div><div class="form-actions"><button onclick="saveWeight()" class="btn btn-primary">' + (isEditing ? 'Update Entry' : 'Save Entry') + '</button>' + (isEditing ? '<button onclick="cancelWeightForm()" class="btn btn-secondary">Cancel</button>' : '') + '</div></div>';
+        }
+
+        function renderDailyTab() {
+            const todayLog = getTodayLog();
+            const waterCount = todayLog ? todayLog.water : 0;
+            const meals = todayLog ? todayLog.meals : '';
+            const sideEffects = todayLog ? todayLog.sideEffects : [];
+            
+            let sideEffectsHtml = '';
+            
+            sideEffectsAndFeelings.forEach(effect => {
+                const active = sideEffects.includes(effect) ? ' active' : '';
+                sideEffectsHtml += '<button class="side-effect-btn' + active + '" onclick="toggleSideEffect(\'' + effect + '\')">' + effect + '</button>';
+            });
+            
+            let historyHtml = '';
+            const recentLogs = [...dailyLogs].reverse().slice(0, 10);
+            recentLogs.forEach(log => {
+                if (log.water > 0 || log.meals || log.sideEffects.length > 0) {
+                    historyHtml += '<div class="daily-log-card"><div class="daily-log-header"><span class="daily-log-date">' + formatDate(log.date) + '</span></div><div class="daily-log-content">';
+                    if (log.water > 0) historyHtml += '<div>💧 Water: ' + log.water + ' glasses</div>';
+                    if (log.meals) historyHtml += '<div>🍎 Meals: ' + log.meals + '</div>';
+                    if (log.sideEffects.length > 0) historyHtml += '<div>😷 Side effects & feelings: ' + log.sideEffects.join(', ') + '</div>';
+                    historyHtml += '</div></div>';
+                }
+            });
+            
+            return '<div class="content-header"><h2 class="content-title">Today\'s Log</h2></div><div class="water-tracker"><div style="flex:1;"><strong style="color:#1e40af;">💧 Water Intake</strong><div style="font-size:0.75rem;color:#666;">Track your daily water (glasses)</div></div><div class="water-counter"><button class="water-btn" onclick="changeWater(-1)">−</button><div class="water-display">' + waterCount + '</div><button class="water-btn" onclick="changeWater(1)">+</button></div></div><div class="form-card"><h3 class="form-card-title">🍎 Meals & Food Notes</h3><textarea id="dailyMeals" class="form-input" style="min-height:80px;resize:vertical;" placeholder="What did you eat today? (optional)">' + meals + '</textarea><button onclick="saveMealNotes()" class="btn btn-primary" style="margin-top:0.5rem;">Save Notes</button></div><div class="form-card"><h3 class="form-card-title">😷 Side Effects & Feelings</h3><p style="font-size:0.875rem;color:#666;margin-bottom:0.75rem;">Tap to track any side effects or feelings you\'re experiencing today</p><div class="side-effects-grid">' + sideEffectsHtml + '</div></div>' + (historyHtml ? '<div style="margin-top:2rem;"><div class="form-card"><h3 class="form-card-title">📅 Recent Daily Logs</h3><div class="daily-log-notice">Last 10 daily logs saved here. All logs are included in full data exports.</div></div>' + historyHtml + '</div>' : '');
+        }
+
+        function changeWater(delta) {
+            const todayLog = getTodayLog();
+            const newWater = Math.max(0, (todayLog ? todayLog.water : 0) + delta);
+            createOrUpdateTodayLog({ water: newWater });
+            render();
+        }
+
+        function saveMealNotes() {
+            const meals = document.getElementById('dailyMeals').value;
+            createOrUpdateTodayLog({ meals: meals });
+            alert('Meal notes saved!');
+        }
+
+        function toggleSideEffect(effect) {
+            const todayLog = getTodayLog();
+            let sideEffects = todayLog ? [...todayLog.sideEffects] : [];
+            
+            const index = sideEffects.indexOf(effect);
+            if (index >= 0) {
+                sideEffects.splice(index, 1);
+            } else {
+                sideEffects.push(effect);
+            }
+            
+            createOrUpdateTodayLog({ sideEffects: sideEffects });
+            render();
+        }
+
+        function toggleCustomDose() {
+            // Save current form values before re-rendering
+            const dateEl = document.getElementById('wDate');
+            const weightEl = document.getElementById('wWeight');
+            const notesEl = document.getElementById('wNotes');
+            const doseEl = document.getElementById('wDose');
+            
+            const tempFormData = {
+                date: dateEl ? dateEl.value : '',
+                weight: weightEl ? weightEl.value : '',
+                notes: notesEl ? notesEl.value : '',
+                selectedDose: doseEl ? doseEl.value : ''
+            };
+            
+            console.log('toggleCustomDose - saving form data:', tempFormData);
+            
+            // Store in a temporary variable
+            window.tempWeightFormData = tempFormData;
+            
+            render();
+        }
+
+        function renderHistoryTab() {
+            let rows = '';
+            // Sort newest first for display - ensure dates are parsed correctly
+            const sortedEntries = [...weightEntries].sort((a, b) => {
+                const dateA = new Date(a.date + 'T00:00:00');
+                const dateB = new Date(b.date + 'T00:00:00');
+                return dateB - dateA; // Newest first
+            });
+            // Also create a chronologically sorted version (oldest first) for calculating losses
+            const chronologicalEntries = [...weightEntries].sort((a, b) => {
+                const dateA = new Date(a.date + 'T00:00:00');
+                const dateB = new Date(b.date + 'T00:00:00');
+                return dateA - dateB; // Oldest first
+            });
+            
+            sortedEntries.forEach((e, i) => {
+                const originalIndex = weightEntries.findIndex(entry => entry.date === e.date && entry.weight === e.weight);
+                // Find this entry's position in chronological order
+                const chronoIndex = chronologicalEntries.findIndex(entry => entry.date === e.date && entry.weight === e.weight);
+                // Get the previous entry chronologically (not by display order)
+                const pw = chronoIndex > 0 ? chronologicalEntries[chronoIndex - 1].weight : profile.startingWeight;
+                const wl = (pw - e.weight).toFixed(1);
+                const doseDisplay = e.dose > 0 ? e.dose.toFixed(2) + 'mg' : '—';
+                rows += '<tr><td style="font-weight:600;color:#1e40af;">' + formatDate(e.date) + '</td><td><span class="badge badge-purple">' + doseDisplay + '</span></td><td class="weight-large">' + parseFloat(e.weight).toFixed(1) + '</td><td class="weight-large">' + (chronoIndex > 0 ? '−' + wl : '—') + '</td><td style="color:#6b7280;font-style:italic;font-size:0.875rem;">' + (e.notes || '') + '</td><td><div class="actions"><button onclick="editWeight(' + originalIndex + ')" class="btn-icon btn-edit">✏️</button>' + (originalIndex !== 0 ? '<button onclick="deleteWeight(' + originalIndex + ')" class="btn-icon btn-delete">🗑️</button>' : '') + '</div></td></tr>';
+            });
+            
+            return '<div class="content-header"><h2 class="content-title">Weight History</h2><button onclick="exportToCSV()" class="btn-export">📥 Export CSV</button></div>' + (weightEntries.length > 0 ? '<div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Dose</th><th>Weight</th><th>Weekly Loss</th><th>Notes</th><th class="center">Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state"><p style="font-size:1.125rem;margin-bottom:0.5rem;">No entries yet</p><p style="font-size:0.875rem;">Add your first entry in the Weight Tracker tab</p></div>');
+        }
+
+        function renderMeasurementsTab() {
+            const unit = profile.measurementUnit || 'cm';
+            const enabledFields = measurementFields.filter(f => f.enabled);
+            
+            if (measurements.length === 0) {
+                const content = '<div class="content-header"><h2 class="content-title">Body Measurements (' + unit + ')</h2><div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button onclick="showManageMeasurementFields()" class="btn-export">⚙️ Manage Fields</button><button onclick="showAddMeasurement()" class="btn-add">➕ Add Measurement</button></div></div><div id="measurementForm"></div>';
+                return content + '<div class="empty-state"><p style="font-size:1.125rem;margin-bottom:0.5rem;">No measurements yet</p><p style="font-size:0.875rem;">Click "Add Measurement" to start tracking</p></div>';
+            }
+            
+            const totalPages = Math.ceil(measurements.length / MEASUREMENTS_PER_PAGE);
+            const startIdx = measurementPage * MEASUREMENTS_PER_PAGE;
+            const endIdx = Math.min(startIdx + MEASUREMENTS_PER_PAGE, measurements.length);
+            const paginatedMeasurements = measurements.slice(startIdx, endIdx);
+            
+            let paginationHtml = '';
+            if (totalPages > 1) {
+                paginationHtml = '<div class="pagination-controls"><button class="pagination-btn" onclick="changeMeasurementPage(-1)" ' + (measurementPage === 0 ? 'disabled' : '') + '>← Previous</button><span class="pagination-info">Showing ' + (startIdx + 1) + '-' + endIdx + ' of ' + measurements.length + '</span><button class="pagination-btn" onclick="changeMeasurementPage(1)" ' + (measurementPage >= totalPages - 1 ? 'disabled' : '') + '>Next →</button></div>';
+            }
+            
+            let dateHeaders = '<th class="measurement-row-label">Measurement</th>';
+            paginatedMeasurements.forEach((m, idx) => {
+                const realIdx = startIdx + idx;
+                dateHeaders += '<th class="center">' + formatDate(m.date) + '<br><div class="actions" style="margin-top:0.5rem;"><button onclick="editMeasurement(' + realIdx + ')" class="btn-icon btn-edit">✏️</button><button onclick="deleteMeasurement(' + realIdx + ')" class="btn-icon btn-delete">🗑️</button></div></th>';
+            });
+            dateHeaders += '<th class="center" style="background:#16a34a;color:white;">Total Change</th>';
+            
+            let rows = '';
+            enabledFields.forEach(field => {
+                let row = '<tr><td class="measurement-row-label">' + field.name + '</td>';
+                paginatedMeasurements.forEach(m => {
+                    row += '<td style="text-align:center;font-weight:600;">' + (m[field.key] || '—') + '</td>';
+                });
+                
+                const firstValue = measurements[0][field.key] || 0;
+                const lastValue = measurements[measurements.length - 1][field.key] || 0;
+                const change = firstValue - lastValue;
+                const changeClass = change > 0 ? 'loss-positive' : (change < 0 ? 'loss-negative' : '');
+                row += '<td style="text-align:center;font-weight:bold;font-size:1.125rem;" class="' + changeClass + '">' + (change > 0 ? '−' : (change < 0 ? '+' : '')) + Math.abs(change).toFixed(1) + '</td>';
+                
+                row += '</tr>';
+                rows += row;
+            });
+            
+            const content = '<div class="content-header"><h2 class="content-title">Body Measurements (' + unit + ')</h2><div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button onclick="showManageMeasurementFields()" class="btn-export">⚙️ Manage Fields</button><button onclick="showAddMeasurement()" class="btn-add">➕ Add Measurement</button></div></div><div id="measurementForm"></div>';
+            
+            return content + paginationHtml + '<div style="overflow-x:auto;"><table><thead><tr>' + dateHeaders + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+        }
+
+        function changeMeasurementPage(delta) {
+            const totalPages = Math.ceil(measurements.length / MEASUREMENTS_PER_PAGE);
+            measurementPage = Math.max(0, Math.min(measurementPage + delta, totalPages - 1));
+            render();
+        }
+
+        function switchTab(tab) { 
+            activeTab = tab; 
+            editingWeightIndex = null; 
+            editingMeasurementIndex = null; 
+            measurementPage = 0;
+            render(); 
+        }
+
+        function saveWeight() {
+            console.log('=== SAVE WEIGHT FUNCTION CALLED ===');
+            
+            const dateEl = document.getElementById('wDate');
+            const weightEl = document.getElementById('wWeight');
+            const doseEl = document.getElementById('wDose');
+            const notesEl = document.getElementById('wNotes');
+            
+            console.log('Date element:', dateEl);
+            console.log('Date value:', dateEl ? dateEl.value : 'ELEMENT NOT FOUND');
+            console.log('Weight element:', weightEl);
+            console.log('Weight value:', weightEl ? weightEl.value : 'ELEMENT NOT FOUND');
+            console.log('Dose element:', doseEl);
+            console.log('Dose value:', doseEl ? doseEl.value : 'ELEMENT NOT FOUND');
+            
+            const date = dateEl ? dateEl.value : '';
+            const doseSelect = doseEl ? doseEl.value : '';
+            const medication = profile.medication || 'Mounjaro';
+            let dose;
+            
+            console.log('Parsed date:', date);
+            console.log('Dose select value:', doseSelect);
+            console.log('Medication:', medication);
+            
+            if (doseSelect === 'other') {
+                const customDoseEl = document.getElementById('wCustomDose');
+                if (!customDoseEl) {
+                    alert('Custom dose field not found. Please try again.');
+                    return;
+                }
+                const customDoseValue = customDoseEl.value;
+                if (!customDoseValue || customDoseValue.trim() === '') {
+                    alert('Please enter a custom dosage');
+                    return;
+                }
+                dose = parseFloat(customDoseValue);
+                if (isNaN(dose) || dose < 0) { 
+                    alert('Please enter a valid custom dosage (0 or higher)'); 
+                    return; 
+                }
+            } else {
+                dose = parseFloat(doseSelect) || 0;
+            }
+            
+            const weight = parseFloat(document.getElementById('wWeight').value);
+            const notes = document.getElementById('wNotes').value;
+            
+            // Debug logging
+            console.log('Date:', date);
+            console.log('Weight value:', document.getElementById('wWeight').value);
+            console.log('Weight parsed:', weight);
+            console.log('Is weight valid?', !isNaN(weight) && weight > 0);
+            
+            if (!date) { 
+                alert('Please enter a date'); 
+                return; 
+            }
+            if (isNaN(weight) || weight <= 0) { 
+                alert('Please enter a valid weight (must be greater than 0)'); 
+                return; 
+            }
+            if (editingWeightIndex !== null) {
+                weightEntries[editingWeightIndex] = { ...weightEntries[editingWeightIndex], date, dose, weight, notes };
+                editingWeightIndex = null;
+            } else {
+                const lw = weightEntries.length > 0 ? weightEntries[weightEntries.length - 1].week : 0;
+                weightEntries.push({ week: lw + 1, date, dose, weight, notes });
+                document.getElementById('wDate').value = '';
+                document.getElementById('wDose').value = '0';
+                document.getElementById('wWeight').value = '';
+                document.getElementById('wNotes').value = '';
+            }
+            saveData(); 
+            render();
+        }
+
+        function editWeight(i) { editingWeightIndex = i; activeTab = 'weight'; render(); }
+        function deleteWeight(i) { 
+            if (confirm('Delete this entry?')) { 
+                weightEntries.splice(i, 1); 
+                saveData(); 
+                render();
+            } 
+        }
+        function cancelWeightForm() { editingWeightIndex = null; render(); }
+
+        function showAddMeasurement() { editingMeasurementIndex = null; showMeasurementForm(); }
+
+        function showMeasurementForm(d = {}) {
+            const enabledFields = measurementFields.filter(f => f.enabled);
+            if (enabledFields.length === 0) {
+                alert('Please enable at least one measurement field first using "Manage Fields"');
+                return;
+            }
+            
+            const unit = profile.measurementUnit || 'cm';
+            let fields = '<div class="form-grid-full"><label class="form-label">Date</label><input type="date" id="mDate" value="' + (d.date || '') + '" class="form-input" placeholder="Date"></div>';
+            enabledFields.forEach(field => {
+                fields += '<div><label class="form-label">' + field.name + '</label><input type="number" step="0.1" id="m' + field.key + '" value="' + (d[field.key] || '') + '" placeholder="' + field.name + '" class="form-input"></div>';
+            });
+            
+            document.getElementById('measurementForm').innerHTML = '<div class="form-card"><h3 class="form-card-title">' + (editingMeasurementIndex !== null ? 'Edit Measurement' : 'Add New Measurement') + ' (' + unit + ')</h3><div class="form-grid">' + fields + '</div><div class="form-actions"><button onclick="saveMeasurement()" class="btn btn-primary">' + (editingMeasurementIndex !== null ? 'Update' : 'Save') + '</button><button onclick="cancelMeasurementForm()" class="btn btn-secondary">Cancel</button></div></div>';
+        }
+
+        function saveMeasurement() {
+            const date = document.getElementById('mDate').value;
+            if (!date) { alert('Please enter a date'); return; }
+            
+            const data = { date };
+            const enabledFields = measurementFields.filter(f => f.enabled);
+            enabledFields.forEach(field => {
+                const el = document.getElementById('m' + field.key);
+                data[field.key] = el ? (parseFloat(el.value) || 0) : 0;
+            });
+            
+            if (editingMeasurementIndex !== null) {
+                measurements[editingMeasurementIndex] = data;
+            } else {
+                measurements.push(data);
+            }
+            saveData(); 
+            editingMeasurementIndex = null; 
+            render();
+        }
+
+        function editMeasurement(i) { editingMeasurementIndex = i; render(); showMeasurementForm(measurements[i]); }
+        function deleteMeasurement(i) { if (confirm('Delete this measurement?')) { measurements.splice(i, 1); saveData(); render(); } }
+        function cancelMeasurementForm() { editingMeasurementIndex = null; render(); }
+
+        function showManageMeasurementFields() {
+            const o = document.createElement('div');
+            o.className = 'overlay';
+            
+            let fieldsList = '';
+            measurementFields.forEach((field, idx) => {
+                const checked = field.enabled ? ' checked' : '';
+                fieldsList += '<div class="field-item"><input type="checkbox" id="fieldEnabled' + idx + '"' + checked + '><input type="text" id="fieldName' + idx + '" value="' + field.name + '" placeholder="Field name"><button onclick="removeMeasurementField(' + idx + ')" class="btn-icon btn-delete">🗑️</button></div>';
+            });
+            
+            o.innerHTML = '<div class="modal"><h2 class="modal-title">Manage Measurement Fields</h2><p style="color:#666;font-size:0.875rem;margin-bottom:1rem;">Check the boxes for fields you want to track. Rename or delete fields as needed. All existing data is preserved.</p><div class="field-list">' + fieldsList + '</div><button onclick="addMeasurementField()" class="btn btn-secondary" style="width:100%;margin-bottom:1rem;">➕ Add New Field</button><div class="modal-actions"><button onclick="saveMeasurementFields()" class="btn btn-primary">Save Changes</button><button onclick="closeMeasurementFields()" class="btn btn-secondary">Cancel</button></div></div>';
+            o.onclick = (e) => { if (e.target === o) closeMeasurementFields(); };
+            document.body.appendChild(o);
+            window.measurementFieldsOverlay = o;
+        }
+
+        function addMeasurementField() {
+            const newKey = 'custom' + Date.now();
+            measurementFields.push({ name: 'New Field', key: newKey, enabled: true });
+            closeMeasurementFields(); // Close old overlay first
+            showManageMeasurementFields(); // Then show refreshed modal
+        }
+
+        function removeMeasurementField(idx) {
+            if (confirm('Remove this field? Data will be preserved but not displayed.')) {
+                measurementFields.splice(idx, 1);
+                closeMeasurementFields(); // Close old overlay first
+                showManageMeasurementFields(); // Then show refreshed modal
+            }
+        }
+
+        function saveMeasurementFields() {
+            measurementFields = measurementFields.map((field, idx) => {
+                const enabledEl = document.getElementById('fieldEnabled' + idx);
+                const nameEl = document.getElementById('fieldName' + idx);
+                return {
+                    ...field,
+                    enabled: enabledEl ? enabledEl.checked : field.enabled,
+                    name: nameEl ? nameEl.value : field.name
+                };
+            }).filter(f => f.name.trim() !== '');
+            
+            saveData();
+            closeMeasurementFields();
+            render();
+        }
+
+        function closeMeasurementFields() {
+            if (window.measurementFieldsOverlay) {
+                window.measurementFieldsOverlay.remove();
+                window.measurementFieldsOverlay = null;
+            }
+        }
+
+        function showEditProfile() {
+            const o = document.createElement('div');
+            o.className = 'overlay';
+            o.innerHTML = '<div class="modal"><h2 class="modal-title">Edit Profile</h2><div class="form-group"><label class="form-label">Name</label><input type="text" id="editName" value="' + profile.name + '" class="form-input"></div><div class="form-group"><label class="form-label">Medication</label><select id="editMedication" class="form-input"><option value="Mounjaro"' + (profile.medication === 'Mounjaro' ? ' selected' : '') + '>Mounjaro</option><option value="Wegovy"' + (profile.medication === 'Wegovy' ? ' selected' : '') + '>Wegovy</option><option value="Other"' + (profile.medication === 'Other' ? ' selected' : '') + '>Other</option></select></div><div class="form-group"><label class="form-label">Starting Weight (kg)</label><input type="number" step="0.1" id="editWeight" value="' + profile.startingWeight + '" class="form-input"></div><div class="form-group"><label class="form-label">Desired Weight (kg)</label><input type="number" step="0.1" id="editDesired" value="' + profile.desiredWeight + '" class="form-input"></div><div class="form-group"><label class="form-label">Start Date</label><input type="date" id="editDate" value="' + profile.startDate + '" class="form-input"></div><div class="form-group"><label class="form-label">Measurement Unit</label><select id="editUnit" class="form-input"><option value="cm"' + (profile.measurementUnit === 'cm' ? ' selected' : '') + '>Centimeters (cm)</option><option value="in"' + (profile.measurementUnit === 'in' ? ' selected' : '') + '>Inches (in)</option></select></div><div class="modal-actions"><button onclick="updateProfile()" class="btn btn-primary">Save</button><button onclick="closeEditProfile()" class="btn btn-secondary">Cancel</button></div><button onclick="exportData()" class="btn btn-export" style="width:100%;margin-top:1rem;">📥 Export All Data (Backup)</button><button onclick="resetAll()" class="btn btn-danger">Reset All Data</button></div>';
+            o.onclick = (e) => { if (e.target === o) closeEditProfile(); };
+            document.body.appendChild(o);
+            window.editProfileOverlay = o;
+        }
+
+        function updateProfile() {
+            profile.name = document.getElementById('editName').value;
+            profile.medication = document.getElementById('editMedication').value;
+            profile.startingWeight = parseFloat(document.getElementById('editWeight').value);
+            profile.desiredWeight = parseFloat(document.getElementById('editDesired').value);
+            profile.startDate = document.getElementById('editDate').value;
+            profile.measurementUnit = document.getElementById('editUnit').value;
+            if (weightEntries[0]) { weightEntries[0].date = profile.startDate; weightEntries[0].weight = profile.startingWeight; }
+            saveData(); closeEditProfile(); render();
+        }
+
+        function closeEditProfile() { if (window.editProfileOverlay) window.editProfileOverlay.remove(); }
+        
+        function resetAll() { 
+            if (confirm('Reset ALL data? This will delete everything and cannot be undone!')) {
+                // Clear localStorage
+                try {
+                    localStorage.removeItem('jabtracker_profile');
+                    localStorage.removeItem('jabtracker_weights');
+                    localStorage.removeItem('jabtracker_measurements');
+                    localStorage.removeItem('jabtracker_measurement_fields');
+                    localStorage.removeItem('jabtracker_daily_logs');
+                    localStorage.clear();
+                } catch (e) {
+                    console.log('localStorage clear error:', e);
+                }
+                
+                // Reset all data variables
+                profile = { name: '', startingWeight: 0, startDate: '', desiredWeight: 0, measurementUnit: 'cm', medication: 'Mounjaro', isSetup: false };
+                weightEntries = [];
+                measurements = [];
+                measurementFields = [
+                    { name: 'Chest', key: 'chest', enabled: true },
+                    { name: 'Waist', key: 'waist', enabled: true },
+                    { name: 'Bottom', key: 'bottom', enabled: true },
+                    { name: 'Hips', key: 'hips', enabled: true },
+                    { name: 'L Thigh', key: 'lThigh', enabled: true },
+                    { name: 'R Thigh', key: 'rThigh', enabled: true }
+                ];
+                dailyLogs = [];
+                activeTab = 'weight';
+                editingWeightIndex = null;
+                editingMeasurementIndex = null;
+                measurementPage = 0;
+                chartTimeRange = 'all';
+                
+                // Close any open modals
+                closeEditProfile();
+                
+                // Re-render
+                render();
+                
+                alert('All data has been reset. You can now set up your profile again.');
+            }
+        }
+
+        measurements.forEach(m => {
+            if (m.bust !== undefined && m.chest === undefined) { m.chest = m.bust; delete m.bust; }
+            if (m.bum !== undefined && m.bottom === undefined) { m.bottom = m.bum; delete m.bum; }
+            if (m.lLeg !== undefined && m.lThigh === undefined) { m.lThigh = m.lLeg; delete m.lLeg; }
+            if (m.rLeg !== undefined && m.rThigh === undefined) { m.rThigh = m.rLeg; delete m.rLeg; }
+        });
+        
+        if (!profile.medication) {
+            profile.medication = 'Mounjaro';
+        }
+        
+        saveData();
+
+        render();
+    </script>
+</body>
+</html>
